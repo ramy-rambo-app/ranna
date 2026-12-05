@@ -90,3 +90,5 @@ input.code{letter-spacing:10px;text-transform:uppercase;font-weight:900;font-siz
 .screen.local .tiles{gap:5px}
 .screen.local .btn{padding:11px 14px;font-size:18px}
 .screen.local .zones{min-height:200px}
+
+.buzz{flex:none;width:min(80vw,50vh);height:min(80vw,50vh);min-height:0;max-height:none;aspect-ratio:auto;margin:6px auto}
