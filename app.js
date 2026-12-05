@@ -13,7 +13,7 @@ const TXT = {
     q:'سؤال', of:'من', openBuzz:'افتح الزر', showAns:'اعرض الإجابة', right:'صح ✓', wrong:'غلط ✗', next:'التالي', results:'النتيجة', endGame:'إنهاء اللعبة', endConfirm:'تنهي اللعبة دلوقتي؟',
     buzz:'رنّ!', waitHost:'استنى المضيف يفتح الزر', tapNow:'اضغط دلوقتي!', youFirst:'إنت الأول! جاوب', firstIs:'ضغط أول', lockedYou:'إنت اتقفل في السؤال ده', answerIs:'الإجابة', host2:'المضيف بيحكم...', gotPts:'كسبت', lostPts:'خسرت', noWinner:'محدش جاوب صح', timeUp:'خلص الوقت',
     final:'النتيجة النهائية', winner:'الفايز', replay:'العب تاني', home:'الرئيسية', tie:'تعادل', pts_s:'نقطة', hint:'للمضيف',
-    boardQ:'لوحة الإجابات', strike:'غلط ✗', revealAll:'اعرض اللوحة', pickAns:'اختار الإجابة اللي قالها', c_rev:'معكوسة', c_flag:'علم', youAre:'إنت', colors:['برتقالي','أزرق','أخضر','أحمر','بنفسجي','سماوي','وردي','بني'],
+    boardQ:'لوحة الإجابات', strike:'غلط ✗', revealAll:'اعرض اللوحة', pickAns:'اختار الإجابة اللي قالها', c_rev:'معكوسة', c_flag:'علم', whichCountry:'علم أنهي دولة ده؟', youAre:'إنت', colors:['برتقالي','أزرق','أخضر','أحمر','بنفسجي','سماوي','وردي','بني'],
     noPeer:'مفيش اتصال بالإنترنت أو الخدمة مش متاحة. جرّب جهاز واحد', creating:'بنفتح الغرفة...', online:'أونلاين', offline:'مقطوع', copy:'تم النسخ',
     boardWait:'اللي ضغط أول يقول إجابة', pick:'اختار'
   },
@@ -28,7 +28,7 @@ const TXT = {
     q:'Question', of:'of', openBuzz:'Open buzzer', showAns:'Show answer', right:'Right ✓', wrong:'Wrong ✗', next:'Next', results:'Results', endGame:'End game', endConfirm:'End the game now?',
     buzz:'BUZZ!', waitHost:'Waiting for the host to open the buzzer', tapNow:'Tap now!', youFirst:'You are first! Answer', firstIs:'buzzed first', lockedYou:'You are locked out this question', answerIs:'Answer', host2:'Host is judging...', gotPts:'You got', lostPts:'You lost', noWinner:'Nobody got it', timeUp:'Time is up',
     final:'Final scores', winner:'Winner', replay:'Play again', home:'Home', tie:'Tie', pts_s:'pts', hint:'host only',
-    boardQ:'Answer board', strike:'Wrong ✗', revealAll:'Reveal board', pickAns:'Tap the answer that was said', c_rev:'Reversed', c_flag:'Flag', youAre:'You', colors:['Orange','Blue','Green','Red','Purple','Cyan','Pink','Brown'],
+    boardQ:'Answer board', strike:'Wrong ✗', revealAll:'Reveal board', pickAns:'Tap the answer that was said', c_rev:'Reversed', c_flag:'Flag', whichCountry:'Which country is this flag?', youAre:'You', colors:['Orange','Blue','Green','Red','Purple','Cyan','Pink','Brown'],
     noPeer:'No internet or the service is down. Try One phone', creating:'Opening room...', online:'online', offline:'offline', copy:'Copied',
     boardWait:'First to buzz gives an answer', pick:'Pick'
   }
@@ -68,7 +68,7 @@ const vib = p => { if (S.vibrate && navigator.vibrate) { try { navigator.vibrate
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const flagEmoji = iso => String.fromCodePoint(...iso.split('').map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
 function pool(cat) {
-  if (cat === 'flags') return window.FLAGS.map(f => ({ type:'flag', cat, text:flagEmoji(f[0]), answer: S.lang === 'en' ? f[2] : f[1] }));
+  if (cat === 'flags') return window.FLAGS.map(f => ({ type:'flag', cat, text:f[0], answer: S.lang === 'en' ? f[2] : f[1] }));
   if (cat === 'reverse') { const L = S.revLang === 'en' ? window.REV_EN : window.REV_AR; return L.map(w => ({ type:'rev', cat, text:Array.from(w).reverse().join(''), answer:w })); }
   return window.PACKS[cat].items.map(i => ({ type:'q', cat, text:i[0], answer:i[1] }));
 }
@@ -237,10 +237,12 @@ setInterval(tick, 200);
 
 function qCard(p, forHost) {
   const it = p.item; if (!it) return '';
-  const catLabel = it.type === 'rev' ? t('c_rev') + ' 🔄' : it.type === 'flag' ? t('cat_flags') + ' 🏳️' : it.type === 'board' ? t('boardQ') : catName(it.cat);
+  const catLabel = it.type === 'rev' ? t('c_rev') + ' 🔄' : it.type === 'flag' ? t('cat_flags') : it.type === 'board' ? t('boardQ') : catName(it.cat);
   const cls = it.type === 'flag' ? 'txt big' : it.type === 'rev' ? 'txt rev' : 'txt';
   const dir = it.type === 'rev' ? (/[A-Za-z]/.test(it.text) ? 'ltr' : 'rtl') : 'auto';
-  let h = `<div class="q"><span class="cat">${esc(catLabel)} · ${p.idx + 1}/${p.total}</span><div class="${cls}" dir="${dir}" style="unicode-bidi:isolate">${esc(it.text)}</div>`;
+  let body = `<div class="${cls}" dir="${dir}" style="unicode-bidi:isolate">${esc(it.text)}</div>`;
+  if (it.type === 'flag') { const svg = (window.FLAGSVG || {})[it.text]; const fb = `${t('whichCountry')} (${esc(it.text)})`; body = `<div class="txt" style="font-size:20px">${t('whichCountry')}</div>` + (svg ? `<img class="flag" alt="${esc(it.text)}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="txt" hidden>${fb}</div>` : `<div class="txt">${fb}</div>`); }
+  let h = `<div class="q"><span class="cat">${esc(catLabel)} · ${p.idx + 1}/${p.total}</span>${body}`;
   if (it.answer && p.phase === 'reveal') h += `<div class="ans">${esc(t('answerIs'))}: ${esc(it.answer)}</div>`;
   h += '</div>';
   return h;
