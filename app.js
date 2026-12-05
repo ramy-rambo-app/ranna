@@ -359,13 +359,13 @@ function vPlayer() {
 }
 function vLocal() {
   const p = lastPub; if (!p) return '';
-  const real = curItem(); const n = p.players.length; const cols = n <= 3 ? 1 : 2; const rows = Math.ceil(n / cols);
+  const real = curItem(); const n = p.players.length; const cols = (n <= 3 && !(real && real.type === 'board')) ? 1 : 2; const rows = Math.ceil(n / cols);
   const zones = p.players.map((pl, i) => {
     const down = false; const isW = p.buzzer === pl.id; const lk = p.locked.includes(pl.id);
     let c = 'zone'; if (isW) c += ' win'; else if (p.phase === 'judging') c += ' dim'; else if (lk && p.phase === 'open') c += ' lock'; else if (p.phase !== 'open') c += ' dim';
     return `<button class="${c}" style="background:${pl.color}" data-buzz="${pl.id}"><span>${esc(pl.name)}</span><small>${pl.score} ${t('pts_s')}</small></button>`;
   }).join('');
-  return `<div class="screen" style="gap:8px;padding:10px"><div class="top"><button class="btn ghost" style="width:auto;padding:4px 8px" data-act="end">✕ ${t('endGame')}</button></div>
+  return `<div class="screen local" style="gap:6px;padding:10px"><div class="top"><button class="btn ghost" style="width:auto;padding:2px 8px" data-act="end">✕ ${t('endGame')}</button></div>
    ${qCard(p, true)}${real && real.type === 'board' ? boardTiles(p, true) : hostHint(p)}${timerBar(p)}<div class="status" style="min-height:28px;font-size:20px">${statusLine(p, true)}</div>${hostControls(p)}
    <div class="zones" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${zones}</div></div>`;
 }

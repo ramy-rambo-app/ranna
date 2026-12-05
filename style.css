@@ -81,3 +81,12 @@ input.code{letter-spacing:10px;text-transform:uppercase;font-weight:900;font-siz
 .sw::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}
 .sw.on{background:var(--or)}
 .sw.on::after{inset-inline-start:28px}
+
+.screen.local .q{min-height:90px;padding:10px}
+.screen.local .q .txt{font-size:24px}
+.screen.local .q .txt.big{font-size:64px}
+.screen.local .q .txt.rev{font-size:44px}
+.screen.local .tile{padding:5px 12px;font-size:16px;border-radius:12px}
+.screen.local .tiles{gap:5px}
+.screen.local .btn{padding:11px 14px;font-size:18px}
+.screen.local .zones{min-height:200px}
